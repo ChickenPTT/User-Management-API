@@ -26,7 +26,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody com.userAPI.dto.RegisterRequest request) {
+    public ResponseEntity<?> register(@RequestBody com.userAPI.model.RegisterRequest request) {
           try{
               User user = new User();
               user.setUsername(request.getUsername());
@@ -50,7 +50,7 @@ public class AuthController {
 
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody com.userAPI.dto.LoginRequest request) {
+    public ResponseEntity<?> login(@RequestBody com.userAPI.model.LoginRequest request) {
         try {
             System.out.println("Login attempt - Username: " + request.getUsername());
 

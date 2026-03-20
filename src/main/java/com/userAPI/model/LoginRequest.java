@@ -1,4 +1,4 @@
-package com.userAPI.dto;
+package com.userAPI.model;
 
 public class LoginRequest {
     private String username;

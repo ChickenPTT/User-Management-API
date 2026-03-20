@@ -1,4 +1,4 @@
-package com.userAPI.dto;
+package com.userAPI.model;
 
 public class RegisterRequest {
     private String username;
