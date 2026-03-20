@@ -68,34 +68,31 @@
 </div>
 
 <!-- Modal đăng nhập -->
+<!-- Modal đăng nhập - KHÔNG DÙNG FORM -->
 <div id="loginModal" class="modal-overlay">
-  <form th:action="@{/auth/login}" id="formSubmit" method="post">
-    <div class="login-modal">
-      <h3><i class="fas fa-key"></i> Đăng nhập</h3>
-      <input
-              type="text"
-              id="loginUsername"
-              placeholder="Tên đăng nhập"
-      />
-      <input
-              type="password"
-              id="loginPassword"
-              placeholder="Mật khẩu"
-      />
-      <div class="modal-buttons">
-        <button class="btn-confirm" id="confirmLoginBtn" name="submit">Đăng nhập</button>
-        <button class="btn-cancel" id="cancelLoginBtn">Hủy</button>
-      </div>
-      <div id="loginErrorMsg" class="error-msg"></div>
+  <div class="login-modal">
+    <h3><i class="fas fa-key"></i> Đăng nhập</h3>
+    <input
+            type="text"
+            id="loginUsername"
+            placeholder="Tên đăng nhập"
+    />
+    <input
+            type="password"
+            id="loginPassword"
+            placeholder="Mật khẩu"
+    />
+    <div class="modal-buttons">
+      <button class="btn-confirm" id="confirmLoginBtn">Đăng nhập</button>
+      <button class="btn-cancel" id="cancelLoginBtn">Hủy</button>
     </div>
-  </form>
-
-
+    <div id="loginErrorMsg" class="error-msg"></div>
+  </div>
 </div>
 
 <script>
   // API Configuration
-  const API_BASE_URL = 'http://localhost:8081';
+  const API_BASE_URL = "http://localhost:8081";
 
   // Global variables
   let currentUser = null;
@@ -204,19 +201,19 @@
   }
 
 
-// Handle login with backend API
 async function handleLogin() {
   const username = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value.trim();
   const errorSpan = document.getElementById("loginErrorMsg");
 
   if (!username || !password) {
-    errorSpan.innerText = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu";
+    errorSpan.innerText = "Vui lòng nhập đầy đủ thông tin";
     return;
   }
 
   try {
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    // Gọi đúng API endpoint
+    const response = await fetch('/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -225,37 +222,26 @@ async function handleLogin() {
     });
 
     const data = await response.json();
-    console.log("Login response:", data); // Debug: xem dữ liệu trả về
 
-    if (response.ok && data.success !== false) {
-      //  Đăng nhập thành công
-      currentUser = {
-        username: data.username,
-        role: data.role || "user"  // Nếu không có role thì mặc định "user"
-      };
-
-      saveSession();
-      renderAuthHeader();      // Cập nhật header hiển thị tên
+    if (response.ok) {
+      currentUser = { username: username, role: data.role || "user" };
+      localStorage.setItem("userManagement_session", JSON.stringify(currentUser));
+      renderAuthHeader();
       closeLoginModal();
-
-      // Nếu có fetchUsers thì gọi
-      if (typeof fetchUsers === 'function') {
-        await fetchUsers();
-      }
-
-      renderMainContent();     // Cập nhật nội dung
+      renderMainContent();
       updateMenuActiveStyle();
-      showMessage(data.message || 'Đăng nhập thành công!');
-
+      showMessage('Đăng nhập thành công!');
     } else {
-      //  Đăng nhập thất bại
-      errorSpan.innerText = data.error || data.message || "Sai tên đăng nhập hoặc mật khẩu";
+      errorSpan.innerText = data.error || "Sai tên đăng nhập hoặc mật khẩu";
     }
   } catch (error) {
     console.error('Login error:', error);
     errorSpan.innerText = "Không thể kết nối đến server. Vui lòng kiểm tra backend!";
   }
 }
+
+// Gắn sự kiện
+document.getElementById("confirmLoginBtn").addEventListener("click", handleLogin);
 
   // Handle logout
   function handleLogout() {
