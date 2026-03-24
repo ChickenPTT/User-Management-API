@@ -2,7 +2,6 @@ package com.userAPI.controller;
 
 import com.userAPI.model.User;
 import com.userAPI.service.UserService;
-import jakarta.persistence.Id;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,8 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.HashMap;
 import java.util.Map;
-
-
 
 @RestController
 @RequestMapping("/auth")
@@ -27,27 +24,25 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody com.userAPI.model.RegisterRequest request) {
-          try{
-              User user = new User();
-              user.setUsername(request.getUsername());
-              user.setPassword(request.getPassword());
-              User registeredUser = userService.register(user);
+        try {
+            User user = new User();
+            user.setUsername(request.getUsername());
+            user.setPassword(request.getPassword());
+            User registeredUser = userService.register(user);
 
-              Map<String, Object> response = new HashMap<>();
-              response.put("message", "User registered successfully");
-              response.put("username", registeredUser.getUsername());
+            Map<String, Object> response = new HashMap<>();
+            response.put("message", "User registered successfully");
+            response.put("username", registeredUser.getUsername());
 
-              return ResponseEntity.ok(response);
+            return ResponseEntity.ok(response);
 
-
-          }catch (Exception e){
-              Map<String, String> error = new HashMap<>();
-              error.put("error", e.getMessage());
-              return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-          }
+        } catch (Exception e) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        }
 
     }
-
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody com.userAPI.model.LoginRequest request) {
@@ -58,11 +53,11 @@ public class AuthController {
 
             if (user != null) {
                 Map<String, Object> response = new HashMap<>();
-                response.put("success", true);           // ✅ Thêm success flag
+                response.put("success", true);
                 response.put("message", "Login success");
                 response.put("username", user.getUsername());
-                response.put("role", user.getRole());     // ✅ Thêm role nếu có
-                response.put("userId", user.getId());     // ✅ Thêm userId
+                response.put("role", user.getRole());
+                response.put("userId", user.getId());
 
                 return ResponseEntity.ok(response);
             } else {

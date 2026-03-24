@@ -26,6 +26,27 @@ public class UserService {
         return userRepository.save(user);
     }
 
+    public User createUser(User user) {
+        Optional<User> existingUser = userRepository.findByUsername(user.getUsername());
+        if (existingUser.isPresent()) {
+            throw new RuntimeException("Username already exists");
+        }
+
+        if (user.getEmail() != null && !user.getEmail().isEmpty()) {
+            Optional<User> existingEmail = userRepository.findByEmail(user.getEmail());
+            if (existingEmail.isPresent()) {
+                throw new RuntimeException("Email already exists");
+            }
+        }
+
+        if (user.getRole() == null || user.getRole().isEmpty()) {
+            user.setRole("user");
+        }
+
+        user.setPassword(encoder.encode(user.getPassword()));
+        return userRepository.save(user);
+    }
+
     public User register(User user) {
         // Kiểm tra username đã tồn tại chưa
         Optional<User> existingUser = userRepository.findByUsername(user.getUsername());
