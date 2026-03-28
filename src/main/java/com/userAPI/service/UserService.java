@@ -1,6 +1,7 @@
 package com.userAPI.service;
 
 import com.userAPI.model.User;
+import com.userAPI.model.RegisterRequest;
 import org.springframework.stereotype.Service;
 import com.userAPI.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -26,36 +27,26 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public User createUser(User user) {
-        Optional<User> existingUser = userRepository.findByUsername(user.getUsername());
+    public User register(RegisterRequest request) {
+        // Kiểm tra username đã tồn tại chưa
+        Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
         if (existingUser.isPresent()) {
             throw new RuntimeException("Username already exists");
         }
-
-        if (user.getEmail() != null && !user.getEmail().isEmpty()) {
-            Optional<User> existingEmail = userRepository.findByEmail(user.getEmail());
+        if (request.getEmail() != null && !request.getEmail().isEmpty()) {
+            Optional<User> existingEmail = userRepository.findByEmail(request.getEmail());
             if (existingEmail.isPresent()) {
                 throw new RuntimeException("Email already exists");
             }
         }
 
-        if (user.getRole() == null || user.getRole().isEmpty()) {
-            user.setRole("user");
-        }
+        // Chuyển DTO sang Entity
+        User user = new User();
+        user.setUsername(request.getUsername());
+        user.setPassword(encoder.encode(request.getPassword()));
+        user.setEmail(request.getEmail());
+        user.setRole("user");
 
-        user.setPassword(encoder.encode(user.getPassword()));
-        return userRepository.save(user);
-    }
-
-    public User register(User user) {
-        // Kiểm tra username đã tồn tại chưa
-        Optional<User> existingUser = userRepository.findByUsername(user.getUsername());
-        if (existingUser.isPresent()) {
-            throw new RuntimeException("Username already exists");
-        }
-
-        // Mã hóa password
-        user.setPassword(encoder.encode(user.getPassword()));
         return userRepository.save(user);
     }
 
@@ -63,13 +54,8 @@ public class UserService {
         User user = userRepository.findByUsername(username).orElse(null);
 
         if (user == null) {
-            System.out.println("User not found: " + username);
             return null;
         }
-
-        System.out.println("Found user: " + user.getUsername());
-        System.out.println("Stored password: " + user.getPassword());
-        System.out.println("Password matches: " + encoder.matches(password, user.getPassword()));
 
         if (encoder.matches(password, user.getPassword())) {
             return user;

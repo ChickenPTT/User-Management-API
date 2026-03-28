@@ -25,10 +25,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody com.userAPI.model.RegisterRequest request) {
         try {
-            User user = new User();
-            user.setUsername(request.getUsername());
-            user.setPassword(request.getPassword());
-            User registeredUser = userService.register(user);
+            User registeredUser = userService.register(request);
 
             Map<String, Object> response = new HashMap<>();
             response.put("message", "User registered successfully");
